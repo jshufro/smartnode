@@ -95,6 +95,20 @@ func rateLimitMiddleware(limiter *tokenBucket, next http.Handler) http.Handler {
 	})
 }
 
+// corsMiddleware allows browser UIs (e.g. Cloudflare/GitHub Pages) to call the API.
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func requestIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -151,7 +165,7 @@ func startHTTP(ctx context.Context, c *cli.Command, cfg *config.RocketPoolConfig
 	router := snroute.NewRouter(c, cfg.Api.Records(), cfg.Api.UnauthenticatedReads())
 	routes.RegisterRoutes(router)
 
-	handler := loggingMiddleware(rateLimitMiddleware(limiter, router))
+	handler := corsMiddleware(loggingMiddleware(rateLimitMiddleware(limiter, router)))
 
 	srv := &http.Server{
 		Addr:              fmt.Sprintf("%s:%d", host, port),

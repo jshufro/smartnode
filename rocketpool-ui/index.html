@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Rocket Pool Smartnode NetworkState viewer for the current node" />
+  <title>Rocket Pool · Node State</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <p class="brand-name">Rocket Pool</p>
+        <p class="brand-sub">Node NetworkState</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn ghost" id="btn-api" title="API URL">API</button>
+      <button type="button" class="btn ghost" id="btn-token" title="Bearer token">Token</button>
+      <button type="button" class="btn ghost" id="btn-refresh-cfg" title="Auto-refresh">Refresh</button>
+      <button type="button" class="btn primary" id="btn-reload">Reload now</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <h1>Node state</h1>
+        <p class="lede" id="hero-lede">Connecting to Smartnode API…</p>
+      </div>
+      <dl class="hero-stats" id="hero-stats"></dl>
+      <div class="status-row">
+        <span class="pill" id="status-pill">idle</span>
+        <span class="muted" id="last-updated">Never updated</span>
+        <span class="muted" id="next-refresh"></span>
+      </div>
+    </section>
+
+    <p class="banner error hidden" id="error-banner" role="alert"></p>
+
+    <nav class="toc" id="toc" aria-label="Sections">
+      <a href="#sec-network">Network</a>
+      <a href="#sec-node">Node</a>
+      <a href="#sec-megapool">Megapool</a>
+      <a href="#sec-minipools">Minipools</a>
+      <a href="#sec-mp-validators">Megapool validators</a>
+      <a href="#sec-beacon-vals">Beacon validators</a>
+      <a href="#sec-odao">Oracle DAO</a>
+      <a href="#sec-pdao">pDAO proposals</a>
+      <a href="#sec-beacon">Beacon config</a>
+    </nav>
+
+    <section class="panel" id="sec-network">
+      <h2>Network</h2>
+      <div class="grid" id="network-grid"></div>
+    </section>
+
+    <section class="panel" id="sec-node">
+      <h2>Node</h2>
+      <div class="grid" id="node-grid"></div>
+    </section>
+
+    <section class="panel" id="sec-megapool">
+      <h2>Megapool</h2>
+      <div class="grid" id="megapool-grid"></div>
+    </section>
+
+    <section class="panel" id="sec-minipools">
+      <h2>Minipools <span class="count" id="minipool-count"></span></h2>
+      <div class="table-wrap">
+        <table class="data" id="minipool-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-mp-validators">
+      <h2>Megapool validators <span class="count" id="mp-val-count"></span></h2>
+      <div class="table-wrap">
+        <table class="data" id="mp-val-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-beacon-vals">
+      <h2>Beacon validators <span class="count" id="beacon-val-count"></span></h2>
+      <div class="table-wrap">
+        <table class="data" id="beacon-val-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-odao">
+      <h2>Oracle DAO members <span class="count" id="odao-count"></span></h2>
+      <div class="table-wrap">
+        <table class="data" id="odao-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-pdao">
+      <h2>Protocol DAO proposals <span class="count" id="pdao-count"></span></h2>
+      <div class="table-wrap">
+        <table class="data" id="pdao-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-beacon">
+      <h2>Beacon config</h2>
+      <div class="grid" id="beacon-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="dlg-api" class="dlg">
+    <form method="dialog" id="form-api">
+      <h3>Smartnode API URL</h3>
+      <p class="dlg-help">Base URL of the node HTTP API (no trailing path).</p>
+      <label class="field">
+        <span>URL</span>
+        <input type="url" id="input-api" name="api" required placeholder="http://localhost:8280" />
+      </label>
+      <div class="dlg-actions">
+        <button type="submit" class="btn primary" value="save">Save</button>
+        <button type="submit" class="btn ghost" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-token" class="dlg">
+    <form method="dialog" id="form-token">
+      <h3>Bearer token</h3>
+      <p class="dlg-help">API token from your Smartnode API token file. Stored in a cookie on this site only.</p>
+      <label class="field">
+        <span>Token</span>
+        <input type="password" id="input-token" name="token" autocomplete="off" placeholder="Paste token" />
+      </label>
+      <label class="check">
+        <input type="checkbox" id="show-token" />
+        <span>Show token</span>
+      </label>
+      <div class="dlg-actions">
+        <button type="submit" class="btn primary" value="save">Save</button>
+        <button type="submit" class="btn ghost" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-refresh" class="dlg">
+    <form method="dialog" id="form-refresh">
+      <h3>Auto-refresh</h3>
+      <p class="dlg-help">How often to reload NetworkState from the API.</p>
+      <label class="field">
+        <span>Interval (seconds)</span>
+        <input type="number" id="input-refresh" name="refresh" min="5" max="3600" step="1" required />
+      </label>
+      <div class="dlg-actions">
+        <button type="submit" class="btn primary" value="save">Save</button>
+        <button type="submit" class="btn ghost" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

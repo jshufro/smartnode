@@ -18,6 +18,7 @@ func RegisterRoutes(router *snroute.Router) {
 	snroute.Read("/api/network/dao-proposals", daoProposalsHandler).RegisterTo(router)
 	snroute.Write("/api/network/download-rewards-file", downloadRewardsFileHandler).RegisterTo(router)
 	snroute.Read("/api/network/latest-delegate", latestDelegateHandler).RegisterTo(router)
+	snroute.Read("/api/network/statefornode", networkStateForNodeHandler).RegisterTo(router)
 }
 
 func parseUint64Param(r *http.Request, name string) (uint64, error) {

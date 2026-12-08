@@ -59,3 +59,8 @@ func (c *Client) DownloadRewardsFile(interval uint64) (api.DownloadRewardsFileRe
 func (c *Client) GetLatestDelegate() (api.GetLatestDelegateResponse, error) {
 	return c.callAPI[api.GetLatestDelegateResponse]("GET", "/api/network/latest-delegate", nil, "could not get latest delegate")
 }
+
+// NetworkStateForNode returns the node daemon's cached NetworkState for this node.
+func (c *Client) NetworkStateForNode() (api.NetworkStateResponse, error) {
+	return c.callAPI[api.NetworkStateResponse]("GET", "/api/network/statefornode", nil, "could not get network state for node")
+}

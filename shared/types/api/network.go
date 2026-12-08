@@ -4,6 +4,8 @@ import (
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/common"
+
+	"github.com/rocket-pool/smartnode/shared/services/state"
 )
 
 type NodeFeeResponse struct {
@@ -116,4 +118,9 @@ type DownloadRewardsFileResponse struct {
 type GetLatestDelegateResponse struct {
 	APIResponse
 	Address common.Address `json:"address"`
+}
+
+type NetworkStateResponse struct {
+	APIResponse
+	NetworkState *state.NetworkStateIndex `json:"networkState"`
 }

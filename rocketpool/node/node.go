@@ -17,6 +17,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/rocket-pool/smartnode/bindings/utils"
+	"github.com/rocket-pool/smartnode/rocketpool/api/network"
 	"github.com/rocket-pool/smartnode/rocketpool/node/collectors"
 	log "github.com/rocket-pool/smartnode/shared/logger"
 	"github.com/rocket-pool/smartnode/shared/services"
@@ -116,6 +117,10 @@ func run(c *cli.Command) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
+	// Shared with metrics collectors and /api/network/statefornode.
+	stateLocker := collectors.NewStateLocker()
+	network.SetNodeStateCache(stateLocker)
+
 	// Start the HTTP API server immediately so the CLI can reach it while
 	// the daemon waits for the wallet and services to become ready.
 	startHTTP(ctx, c, cfg)
@@ -213,7 +218,6 @@ func run(c *cli.Command) error {
 	} else {
 		m = state.NewNetworkStateManager(rp, cfg.Smartnode.GetStateManagerContracts(), bc, &updateLog)
 	}
-	stateLocker := collectors.NewStateLocker()
 
 	// Initialize tasks
 	manageFeeRecipient, err := newManageFeeRecipient(c, log.NewColorLogger(ManageFeeRecipientColor))

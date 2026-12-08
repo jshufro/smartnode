@@ -7,6 +7,7 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/urfave/cli/v3"
 
+	"github.com/rocket-pool/smartnode/bindings/node"
 	"github.com/rocket-pool/smartnode/bindings/rocketpool"
 	"github.com/rocket-pool/smartnode/rocketpool/feerecipient"
 
@@ -102,6 +103,12 @@ func (m *manageFeeRecipient) run(state *state.NetworkStateIndex) error {
 	masqAddress, masqErr := am.LoadAddress()
 	if masqErr == nil && am.IsObserve() {
 		m.log.Printlnf("Node is masquerading as %s; fee recipient management always targets the real node (%s) stored on disk.", masqAddress.Hex(), nodeAccount.Address.Hex())
+		if nodeExists, err := node.GetNodeExists(m.rp, nodeAccount.Address, nil); err != nil {
+			return fmt.Errorf("error checking node registration: %w", err)
+		} else if !nodeExists {
+			m.log.Printlnf("Real node %s is not registered, skipping fee recipient management.", nodeAccount.Address.Hex())
+			return nil
+		}
 		var stateErr error
 		state, stateErr = m.stateManager.GetHeadStateForNode(nodeAccount.Address)
 		if stateErr != nil {
